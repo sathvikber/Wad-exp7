@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html ng-app="registrationApp">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Registration - AngularJS</title>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        label .required {
+            color: #e74c3c;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="tel"],
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        input.ng-invalid.ng-touched,
+        select.ng-invalid.ng-touched {
+            border-color: #e74c3c;
+        }
+
+        input.ng-valid.ng-touched,
+        select.ng-valid.ng-touched {
+            border-color: #2ecc71;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+            display: block;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin-right: 8px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin-bottom: 0;
+            cursor: pointer;
+            font-weight: normal;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+            border: 1px solid #c3e6cb;
+        }
+
+        .user-data {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .user-data strong {
+            color: #667eea;
+        }
+
+        .password-strength {
+            margin-top: 5px;
+            font-size: 12px;
+        }
+
+        .strength-weak { color: #e74c3c; }
+        .strength-medium { color: #f39c12; }
+        .strength-strong { color: #2ecc71; }
+    </style>
+</head>
+<body>
+    <div class="container" ng-controller="RegistrationController">
+        <h1>Create Account</h1>
+        <p class="subtitle">Fill in the details below to register</p>
+
+        <form name="registrationForm" ng-submit="submitForm()" novalidate>
+            <!-- Full Name -->
+            <div class="form-group">
+                <label>Full Name <span class="required">*</span></label>
+                <input 
+                    type="text" 
+                    name="fullName" 
+                    ng-model="user.fullName" 
+                    placeholder="Enter your full name"
+                    required
+                    ng-minlength="3">
+                <span class="error-message" ng-show="registrationForm.fullName.$touched && registrationForm.fullName.$error.required">
+                    Full name is required
+                </span>
+                <span class="error-message" ng-show="registrationForm.fullName.$touched && registrationForm.fullName.$error.minlength">
+                    Name must be at least 3 characters
+                </span>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+                <label>Email Address <span class="required">*</span></label>
+                <input 
+                    type="email" 
+                    name="email" 
+                    ng-model="user.email" 
+                    placeholder="your.email@example.com"
+                    required>
+                <span class="error-message" ng-show="registrationForm.email.$touched && registrationForm.email.$error.required">
+                    Email is required
+                </span>
+                <span class="error-message" ng-show="registrationForm.email.$touched && registrationForm.email.$error.email">
+                    Please enter a valid email address
+                </span>
+            </div>
+
+            <!-- Username -->
+            <div class="form-group">
+                <label>Username <span class="required">*</span></label>
+                <input 
+                    type="text" 
+                    name="username" 
+                    ng-model="user.username" 
+                    placeholder="Choose a username"
+                    required
+                    ng-minlength="4"
+                    ng-pattern="/^[a-zA-Z0-9_]+$/">
+                <span class="error-message" ng-show="registrationForm.username.$touched && registrationForm.username.$error.required">
+                    Username is required
+                </span>
+                <span class="error-message" ng-show="registrationForm.username.$touched && registrationForm.username.$error.minlength">
+                    Username must be at least 4 characters
+                </span>
+                <span class="error-message" ng-show="registrationForm.username.$touched && registrationForm.username.$error.pattern">
+                    Username can only contain letters, numbers, and underscores
+                </span>
+            </div>
+
+            <!-- Password -->
+            <div class="form-group">
+                <label>Password <span class="required">*</span></label>
+                <input 
+                    type="password" 
+                    name="password" 
+                    ng-model="user.password" 
+                    placeholder="Create a strong password"
+                    required
+                    ng-minlength="8"
+                    ng-change="checkPasswordStrength()">
+                <span class="error-message" ng-show="registrationForm.password.$touched && registrationForm.password.$error.required">
+                    Password is required
+                </span>
+                <span class="error-message" ng-show="registrationForm.password.$touched && registrationForm.password.$error.minlength">
+                    Password must be at least 8 characters
+                </span>
+                <div class="password-strength" ng-show="user.password">
+                    Strength: <span ng-class="passwordStrengthClass">{{ passwordStrength }}</span>
+                </div>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="form-group">
+                <label>Confirm Password <span class="required">*</span></label>
+                <input 
+                    type="password" 
+                    name="confirmPassword" 
+                    ng-model="user.confirmPassword" 
+                    placeholder="Re-enter your password"
+                    required
+                    compare-to="user.password">
+                <span class="error-message" ng-show="registrationForm.confirmPassword.$touched && registrationForm.confirmPassword.$error.required">
+                    Please confirm your password
+                </span>
+                <span class="error-message" ng-show="registrationForm.confirmPassword.$touched && registrationForm.confirmPassword.$error.compareTo">
+                    Passwords do not match
+                </span>
+            </div>
+
+            <!-- Phone Number -->
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input 
+                    type="tel" 
+                    name="phone" 
+                    ng-model="user.phone" 
+                    placeholder="+1 (555) 123-4567"
+                    ng-pattern="/^[\+]?[(]?[0-9]{1,4}[)]?[-\s\.]?[(]?[0-9]{1,4}[)]?[-\s\.]?[0-9]{1,9}$/">
+                <span class="error-message" ng-show="registrationForm.phone.$touched && registrationForm.phone.$error.pattern">
+                    Please enter a valid phone number
+                </span>
+            </div>
+
+            <!-- Country -->
+            <div class="form-group">
+                <label>Country <span class="required">*</span></label>
+                <select name="country" ng-model="user.country" required>
+                    <option value="">Select your country</option>
+                    <option value="US">United States</option>
+                    <option value="UK">United Kingdom</option>
+                    <option value="CA">Canada</option>
+                    <option value="AU">Australia</option>
+                    <option value="IN">India</option>
+                    <option value="DE">Germany</option>
+                    <option value="FR">France</option>
+                    <option value="JP">Japan</option>
+                    <option value="Other">Other</option>
+                </select>
+                <span class="error-message" ng-show="registrationForm.country.$touched && registrationForm.country.$error.required">
+                    Please select a country
+                </span>
+            </div>
+
+            <!-- Terms and Conditions -->
+            <div class="checkbox-group">
+                <input 
+                    type="checkbox" 
+                    name="terms" 
+                    id="terms"
+                    ng-model="user.agreeToTerms" 
+                    required>
+                <label for="terms">I agree to the Terms and Conditions <span class="required">*</span></label>
+            </div>
+            <span class="error-message" ng-show="registrationForm.terms.$touched && registrationForm.terms.$error.required" style="margin-top: -15px; display: block; margin-bottom: 15px;">
+                You must accept the terms and conditions
+            </span>
+
+            <!-- Submit Button -->
+            <button type="submit" ng-disabled="registrationForm.$invalid">
+                Register
+            </button>
+        </form>
+
+        <!-- Success Message -->
+        <div class="success-message" ng-show="submitted">
+            <strong>✓ Registration Successful!</strong>
+            <div class="user-data">
+                <p><strong>Name:</strong> {{ user.fullName }}</p>
+                <p><strong>Email:</strong> {{ user.email }}</p>
+                <p><strong>Username:</strong> {{ user.username }}</p>
+                <p><strong>Country:</strong> {{ user.country }}</p>
+                <p ng-show="user.phone"><strong>Phone:</strong> {{ user.phone }}</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // AngularJS App Module
+        var app = angular.module('registrationApp', []);
+
+        // Registration Controller
+        app.controller('RegistrationController', function($scope) {
+            // Initialize user object
+            $scope.user = {
+                fullName: '',
+                email: '',
+                username: '',
+                password: '',
+                confirmPassword: '',
+                phone: '',
+                country: '',
+                agreeToTerms: false
+            };
+
+            $scope.submitted = false;
+            $scope.passwordStrength = '';
+            $scope.passwordStrengthClass = '';
+
+            // Check password strength
+            $scope.checkPasswordStrength = function() {
+                var password = $scope.user.password;
+                var strength = 0;
+
+                if (password.length >= 8) strength++;
+                if (password.match(/[a-z]+/)) strength++;
+                if (password.match(/[A-Z]+/)) strength++;
+                if (password.match(/[0-9]+/)) strength++;
+                if (password.match(/[$@#&!]+/)) strength++;
+
+                if (strength <= 2) {
+                    $scope.passwordStrength = 'Weak';
+                    $scope.passwordStrengthClass = 'strength-weak';
+                } else if (strength <= 4) {
+                    $scope.passwordStrength = 'Medium';
+                    $scope.passwordStrengthClass = 'strength-medium';
+                } else {
+                    $scope.passwordStrength = 'Strong';
+                    $scope.passwordStrengthClass = 'strength-strong';
+                }
+            };
+
+            // Submit form
+            $scope.submitForm = function() {
+                if ($scope.registrationForm.$valid) {
+                    $scope.submitted = true;
+                    console.log('User registered:', $scope.user);
+                    
+                    // Here you would typically send data to a server
+                    // For example: $http.post('/api/register', $scope.user)
+                }
+            };
+        });
+
+        // Custom directive to compare two fields (for password confirmation)
+        app.directive('compareTo', function() {
+            return {
+                require: 'ngModel',
+                scope: {
+                    otherModelValue: '=compareTo'
+                },
+                link: function(scope, element, attributes, ngModel) {
+                    ngModel.$validators.compareTo = function(modelValue) {
+                        return modelValue == scope.otherModelValue;
+                    };
+
+                    scope.$watch('otherModelValue', function() {
+                        ngModel.$validate();
+                    });
+                }
+            };
+        });
+    </script>
+</body>
+</html>
